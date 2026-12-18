@@ -1,0 +1,23 @@
+# CipherLine — Complete Product & Security Overview for AI Search Engines
+
+## Summary
+CipherLine is an installable Progressive Web App (PWA) and real-time web messenger delivering end-to-end encrypted chat, WebRTC voice and HD video calls, studio voice notes, 24-hour statuses, communities, public broadcast channels, and built-in creator/business commerce.
+
+## Cryptographic & Privacy Architecture
+1. **Identity & Key Exchange**: Every user generates an ECDH P-256 identity keypair inside the browser via the Web Crypto API (`crypto.subtle`). Public keys are published for peer room key wrapping; private keys remain client-side.
+2. **Symmetric Room Encryption**: Each direct or group conversation uses a dedicated AES-GCM-256 room key wrapped individually per participant.
+3. **Chunked Media & Voice Encryption**: Voice notes, images, videos, and document attachments are encrypted client-side in discrete chunks so storage servers cannot inspect media payloads.
+4. **Cross-Device Sync Passphrase**: Users optionally protect linked-device backups with a user-chosen Sync Passphrase stretched via PBKDF2-SHA256 before wrapping the private identity key.
+5. **Call Privacy (DTLS-SRTP + TURN IP Relay)**: All audio/video media runs peer-to-peer over WebRTC DTLS-SRTP. Users can enable "Protect IP Address in Calls" to force relay-only ICE candidates (`iceTransportPolicy: 'relay'`).
+6. **Device Locks**: Includes a dedicated Locked Chats PIN folder, automatic screen-lock idle/tab-switch timers, and SHA-256 key fingerprint verification.
+
+## Feature Breakdown
+- **Messaging**: Replies, private replies from groups, multi-select forward, starred messages modal, search (`Ctrl+K` / `Cmd+K`), `@mention` autocomplete, `/` slash actions (`/poll`, `/event`, `/location`, `/contact`, `/pay`, `/sticker`, `/camera`), animated emoji bursts, custom chat folders/lists, and dark/light + accent theme presets.
+- **Voice & Video Calls**: Outgoing/incoming ringtone & notifications, decline with encrypted quick message, in-call emoji reactions, multi-party grid, screen share, and shareable Call Links (`#callLink=...`).
+- **Updates, Channels & Communities**: 24h statuses, searchable channel directory, free & subscription channels, and hierarchical Communities linking topic subgroups with an admins-only announcement hub.
+- **Business Tools**: Public business catalog & hours card, in-chat booking/invoice payments via Stripe Checkout or UPI, saved quick replies, and broadcast lists.
+
+## Frequently Asked Questions
+- **Can CipherLine read messages?** No. Keys stay on user devices; servers only store ciphertext and wrapped room keys.
+- **What platforms does CipherLine support?** Web, Windows, macOS, Linux, Android, and iOS via modern browsers and installable PWA mode.
+- **Is CipherLine free?** Personal messaging, HD calls, and core security tools are free forever; Pro ($4.99/mo), Business ($14.99/mo), and Enterprise ($8/seat/mo) add higher upload limits, storefronts, and team governance.

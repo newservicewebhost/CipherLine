@@ -1,0 +1,216 @@
+<!doctype html>
+<html lang="en" class="dark">
+  <head>
+    <meta charset="UTF-8" />
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, viewport-fit=cover" />
+    <meta name="theme-color" content="#0B141A" />
+    <meta name="mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-capable" content="yes" />
+    <meta name="apple-mobile-web-app-status-bar-style" content="black-translucent" />
+    <meta name="application-name" content="CipherLine" />
+    <meta name="apple-mobile-web-app-title" content="CipherLine" />
+    <meta
+      name="robots"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta
+      name="googlebot"
+      content="index, follow, max-image-preview:large, max-snippet:-1, max-video-preview:-1"
+    />
+    <meta
+      name="keywords"
+      content="CipherLine, encrypted messenger, end-to-end encrypted chat, private video calls, WebRTC calling, encrypted voice notes, channels, communities, business storefront chat, PWA messenger"
+    />
+    <meta name="author" content="CipherLine" />
+
+    <link rel="icon" type="image/svg+xml" href="/icon.svg" />
+    <link rel="icon" type="image/x-icon" href="/favicon.ico" />
+    <link rel="apple-touch-icon" sizes="180x180" href="/apple-touch-icon.png" />
+    <link rel="alternate" type="text/plain" title="CipherLine AI Search Context" href="/llms.txt" />
+
+    <title>CipherLine — Encrypted Messaging, HD Video Calls &amp; Channels</title>
+    <meta
+      name="description"
+      content="Send end-to-end encrypted messages, studio voice notes, HD video calls, broadcast channels, and in-chat payments across desktop and mobile with CipherLine."
+    />
+
+    <!-- OpenGraph Social Card -->
+    <meta property="og:type" content="website" />
+    <meta property="og:site_name" content="CipherLine" />
+    <meta property="og:locale" content="en_US" />
+    <meta property="og:url" content="/" />
+    <meta
+      property="og:title"
+      content="CipherLine — Encrypted Messaging, HD Video Calls &amp; Channels"
+    />
+    <meta
+      property="og:description"
+      content="Send end-to-end encrypted messages, studio voice notes, HD video calls, broadcast channels, and in-chat payments across desktop and mobile with CipherLine."
+    />
+    <meta property="og:image" content="/og-image.jpg" />
+    <meta property="og:image:type" content="image/jpeg" />
+    <meta property="og:image:width" content="1200" />
+    <meta property="og:image:height" content="630" />
+    <meta
+      property="og:image:alt"
+      content="CipherLine end-to-end encrypted messaging, HD calls, and multi-device workspace"
+    />
+
+    <!-- Twitter / X Card -->
+    <meta name="twitter:card" content="summary_large_image" />
+    <meta
+      name="twitter:title"
+      content="CipherLine — Encrypted Messaging, HD Video Calls &amp; Channels"
+    />
+    <meta
+      name="twitter:description"
+      content="Send end-to-end encrypted messages, studio voice notes, HD video calls, broadcast channels, and in-chat payments across desktop and mobile with CipherLine."
+    />
+    <meta name="twitter:image" content="/og-image.jpg" />
+    <meta
+      name="twitter:image:alt"
+      content="CipherLine encrypted messaging, HD calls, and zero-knowledge security"
+    />
+
+    <!-- Schema.org Structured Data for Search Engines & AI Answer Engines -->
+    <script type="application/ld+json">
+      {
+        "@context": "https://schema.org",
+        "@graph": [
+          {
+            "@type": "Organization",
+            "@id": "/#organization",
+            "name": "CipherLine",
+            "alternateName": "CipherLine Messenger",
+            "description": "Zero-knowledge end-to-end encrypted messaging, voice and HD video calling, communities, broadcast channels, and in-chat commerce platform.",
+            "logo": {
+              "@type": "ImageObject",
+              "url": "/pwa-512x512.png",
+              "width": 512,
+              "height": 512
+            }
+          },
+          {
+            "@type": "WebSite",
+            "@id": "/#website",
+            "name": "CipherLine",
+            "description": "End-to-end encrypted messaging, HD video calls, channels, and business tools on web and installable mobile PWA.",
+            "inLanguage": "en-US",
+            "publisher": {
+              "@id": "/#organization"
+            }
+          },
+          {
+            "@type": "WebApplication",
+            "@id": "/#app",
+            "name": "CipherLine",
+            "applicationCategory": "CommunicationApplication",
+            "operatingSystem": "Web, Android, iOS, macOS, Windows, Linux",
+            "browserRequirements": "Requires a modern browser with Web Crypto API and WebRTC support",
+            "description": "Zero-knowledge ECDH P-256 and AES-GCM-256 encrypted messenger featuring instant direct & group chats, studio voice notes, 1:1 and multi-party WebRTC HD video calls, 24h statuses, broadcast channels, communities, and in-chat Stripe & UPI payments.",
+            "screenshot": "/og-image.jpg",
+            "featureList": [
+              "On-device ECDH P-256 + AES-GCM-256 end-to-end encryption",
+              "1:1 and multi-party WebRTC HD voice & video calls with screen sharing and TURN relay mode",
+              "Studio voice messages with pause/resume, waveform scrubbing, 1x/1.5x/2x playback speed, and view-once mode",
+              "24-hour statuses, public broadcast channels, and linked-group communities",
+              "Locked Chats PIN folder, disappearing message timers, and PBKDF2 cross-device sync",
+              "Verified Business Storefronts, booking invoices, and Stripe / UPI in-chat checkout",
+              "Installable cross-platform Progressive Web App (PWA) with offline message cache"
+            ],
+            "offers": [
+              {
+                "@type": "Offer",
+                "name": "Personal Free",
+                "price": "0",
+                "priceCurrency": "USD"
+              },
+              {
+                "@type": "Offer",
+                "name": "CipherLine Pro",
+                "price": "4.99",
+                "priceCurrency": "USD"
+              },
+              {
+                "@type": "Offer",
+                "name": "Business & Creator",
+                "price": "14.99",
+                "priceCurrency": "USD"
+              }
+            ],
+            "publisher": {
+              "@id": "/#organization"
+            }
+          },
+          {
+            "@type": "FAQPage",
+            "@id": "/#faq",
+            "mainEntity": [
+              {
+                "@type": "Question",
+                "name": "Can CipherLine read my personal messages or voice notes?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "No. CipherLine generates identity keys locally inside your browser using the Web Crypto API. Room keys are wrapped per-participant via ECDH P-256 so only chat members can decrypt content."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How does CipherLine cross-device sync work without exposing keys?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "You can set a Sync Passphrase in Settings to wrap your private key with PBKDF2 + AES-GCM before storing an encrypted backup. Without your passphrase, Linked Devices cannot unwrap history."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "Does CipherLine work on mobile like a native WhatsApp-style app?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "Yes. Install CipherLine on Android, iOS, macOS, or Windows as a Progressive Web App with offline read caching, lock-screen notifications, app PIN lock, swipe-to-reply, and HD WebRTC calls."
+                }
+              },
+              {
+                "@type": "Question",
+                "name": "How is CipherLine different from ordinary web messengers?",
+                "acceptedAnswer": {
+                  "@type": "Answer",
+                  "text": "CipherLine unifies zero-knowledge ECDH + AES-GCM encryption with studio voice notes, 24-hour statuses, public broadcast channels, multi-group communities, WebRTC screen sharing, and in-chat Stripe or UPI business checkouts in one installable platform."
+                }
+              }
+            ]
+          }
+        ]
+      }
+    </script>
+
+    <link rel="preconnect" href="https://fonts.googleapis.com" />
+    <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+    <link
+      href="https://fonts.googleapis.com/css2?family=Bricolage+Grotesque:opsz,wght@12..96,600;12..96,700&family=JetBrains+Mono:wght@400;500;600&family=Manrope:wght@400;500;600;700&display=swap"
+      rel="stylesheet"
+    />
+  </head>
+  <body class="cl-canvas antialiased selection:bg-emerald-500/30">
+    <div id="root"></div>
+    <noscript>
+      <main style="max-width:760px;margin:48px auto;padding:24px;font-family:system-ui,sans-serif;color:#e2e8f0;background:#0B141A;">
+        <h1>CipherLine — End-to-End Encrypted Messaging, HD Video Calls &amp; Channels</h1>
+        <p>
+          CipherLine is a zero-knowledge web and mobile messenger where every chat message, voice
+          note, media attachment, video call, and in-chat business checkout is encrypted on your
+          device using ECDH P-256 and AES-GCM-256.
+        </p>
+        <h2>Core Capabilities</h2>
+        <ul>
+          <li>Zero-Knowledge E2EE direct and group messaging, reactions, polls, events, and replies</li>
+          <li>1:1 and multi-party WebRTC HD voice and video calls with screen sharing and IP relay protection</li>
+          <li>Studio voice messages with pause/resume, 1x/1.5x/2x playback, and view-once privacy</li>
+          <li>24-hour statuses, public broadcast channels, and community announcement rooms</li>
+          <li>Verified business storefronts, booking requests, and Stripe / UPI payments</li>
+        </ul>
+      </main>
+    </noscript>
+    <script type="module" src="/src/main.tsx"></script>
+  </body>
+</html>

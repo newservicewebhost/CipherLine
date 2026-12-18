@@ -1,0 +1,371 @@
+@import "tailwindcss";
+@custom-variant dark (&:where(.dark, .dark *));
+
+@layer base {
+  :root {
+    --cl-canvas: #efeae2;
+    --cl-surface: #ffffff;
+    --cl-surface-2: #f0f2f5;
+    --cl-surface-glass: rgba(240, 242, 245, 0.94);
+    --cl-surface-hover: rgba(17, 27, 33, 0.05);
+    --cl-border: rgba(17, 27, 33, 0.09);
+    --cl-border-strong: rgba(17, 27, 33, 0.16);
+    --cl-text: #111b21;
+    --cl-text-muted: #54656f;
+    --cl-text-subtle: #667781;
+
+    --cl-accent: #00a884;
+    --cl-accent-hover: #008069;
+    --cl-accent-soft: rgba(0, 168, 132, 0.13);
+    --cl-accent-fg: #008069;
+
+    --cl-bubble-out: #d9fdd3;
+    --cl-bubble-out-border: rgba(0, 168, 132, 0.18);
+    --cl-bubble-out-text: #111b21;
+    --cl-bubble-in: #ffffff;
+    --cl-bubble-in-border: rgba(17, 27, 33, 0.08);
+
+    color-scheme: light;
+    font-family: 'Manrope', system-ui, -apple-system, sans-serif;
+  }
+
+  :root.dark {
+    --cl-canvas: #0b141a;
+    --cl-surface: #111b21;
+    --cl-surface-2: #202c33;
+    --cl-surface-glass: rgba(17, 27, 33, 0.94);
+    --cl-surface-hover: rgba(255, 255, 255, 0.05);
+    --cl-border: rgba(255, 255, 255, 0.08);
+    --cl-border-strong: rgba(255, 255, 255, 0.15);
+    --cl-text: #e9edef;
+    --cl-text-muted: #8696a0;
+    --cl-text-subtle: #667781;
+
+    --cl-accent: #00a884;
+    --cl-accent-hover: #25d366;
+    --cl-accent-soft: rgba(0, 168, 132, 0.16);
+    --cl-accent-fg: #25d366;
+
+    --cl-bubble-out: #005c4b;
+    --cl-bubble-out-border: rgba(37, 211, 102, 0.2);
+    --cl-bubble-out-text: #e9edef;
+    --cl-bubble-in: #202c33;
+    --cl-bubble-in-border: rgba(255, 255, 255, 0.06);
+
+    color-scheme: dark;
+  }
+
+  /* Accent presets */
+  :root[data-accent='jade'] {
+    --cl-canvas: #f4f7fa;
+    --cl-surface: #ffffff;
+    --cl-surface-2: #edf2f7;
+    --cl-accent: #059669;
+    --cl-accent-hover: #047857;
+    --cl-accent-soft: rgba(5, 150, 105, 0.12);
+    --cl-accent-fg: #047857;
+    --cl-bubble-out: #d6f5e8;
+    --cl-bubble-out-border: rgba(5, 150, 105, 0.24);
+    --cl-bubble-out-text: #062e23;
+  }
+  :root.dark[data-accent='jade'] {
+    --cl-canvas: #070a0f;
+    --cl-surface: #0d121a;
+    --cl-surface-2: #141b26;
+    --cl-accent: #059669;
+    --cl-accent-hover: #10b981;
+    --cl-accent-soft: rgba(16, 185, 129, 0.15);
+    --cl-accent-fg: #34d399;
+    --cl-bubble-out: #064e3b;
+    --cl-bubble-out-border: rgba(52, 211, 153, 0.24);
+    --cl-bubble-out-text: #ecfdf5;
+    --cl-bubble-in: #131a24;
+  }
+
+  :root[data-accent='teal'] {
+    --cl-accent: #0d9488;
+    --cl-accent-hover: #0f766e;
+    --cl-accent-soft: rgba(13, 148, 136, 0.13);
+    --cl-accent-fg: #0f766e;
+    --cl-bubble-out: #d2f6f2;
+    --cl-bubble-out-border: rgba(13, 148, 136, 0.24);
+    --cl-bubble-out-text: #042f2e;
+  }
+  :root.dark[data-accent='teal'] {
+    --cl-accent: #0d9488;
+    --cl-accent-hover: #14b8a6;
+    --cl-accent-soft: rgba(20, 184, 166, 0.16);
+    --cl-accent-fg: #2dd4bf;
+    --cl-bubble-out: #115e59;
+    --cl-bubble-out-border: rgba(45, 212, 191, 0.24);
+    --cl-bubble-out-text: #f0fdfa;
+  }
+
+  :root[data-accent='cobalt'] {
+    --cl-accent: #4f46e5;
+    --cl-accent-hover: #4338ca;
+    --cl-accent-soft: rgba(79, 70, 229, 0.12);
+    --cl-accent-fg: #4338ca;
+    --cl-bubble-out: #e0e7ff;
+    --cl-bubble-out-border: rgba(79, 70, 229, 0.22);
+    --cl-bubble-out-text: #1e1b4b;
+  }
+  :root.dark[data-accent='cobalt'] {
+    --cl-accent: #4f46e5;
+    --cl-accent-hover: #6366f1;
+    --cl-accent-soft: rgba(99, 102, 241, 0.18);
+    --cl-accent-fg: #818cf8;
+    --cl-bubble-out: #312e81;
+    --cl-bubble-out-border: rgba(129, 140, 248, 0.26);
+    --cl-bubble-out-text: #eef2ff;
+  }
+
+  :root[data-accent='amber'] {
+    --cl-accent: #d97706;
+    --cl-accent-hover: #b45309;
+    --cl-accent-soft: rgba(217, 119, 6, 0.13);
+    --cl-accent-fg: #b45309;
+    --cl-bubble-out: #fef0d1;
+    --cl-bubble-out-border: rgba(217, 119, 6, 0.24);
+    --cl-bubble-out-text: #451a03;
+  }
+  :root.dark[data-accent='amber'] {
+    --cl-accent: #d97706;
+    --cl-accent-hover: #f59e0b;
+    --cl-accent-soft: rgba(245, 158, 11, 0.16);
+    --cl-accent-fg: #fbbf24;
+    --cl-bubble-out: #68320e;
+    --cl-bubble-out-border: rgba(251, 191, 36, 0.24);
+    --cl-bubble-out-text: #fffbeb;
+  }
+
+  h1, h2, h3, .font-display {
+    font-family: 'Bricolage Grotesque', 'Manrope', system-ui, sans-serif;
+  }
+
+  code, pre, .font-mono {
+    font-family: 'JetBrains Mono', ui-monospace, SFMono-Regular, monospace;
+  }
+
+  html, body, #root {
+    height: 100%;
+    height: 100dvh;
+    width: 100%;
+    margin: 0;
+    padding: 0;
+    overflow-x: hidden;
+    background-color: var(--cl-canvas);
+    color: var(--cl-text);
+    -webkit-tap-highlight-color: transparent;
+  }
+}
+
+/* Semantic surface tokens usable across light and dark modes */
+.cl-canvas {
+  background-color: var(--cl-canvas);
+  color: var(--cl-text);
+}
+
+.cl-surface {
+  background-color: var(--cl-surface);
+}
+
+.cl-surface-2 {
+  background-color: var(--cl-surface-2);
+}
+
+.cl-surface-glass {
+  background-color: var(--cl-surface-glass);
+  backdrop-filter: blur(16px);
+  -webkit-backdrop-filter: blur(16px);
+}
+
+.cl-border {
+  border-color: var(--cl-border);
+}
+
+.cl-text {
+  color: var(--cl-text);
+}
+
+.cl-text-muted {
+  color: var(--cl-text-muted);
+}
+
+.cl-text-subtle {
+  color: var(--cl-text-subtle);
+}
+
+.cl-accent-bg {
+  background-color: var(--cl-accent);
+  color: #ffffff;
+}
+.cl-accent-bg:hover:not(:disabled) {
+  background-color: var(--cl-accent-hover);
+}
+
+.cl-accent-soft {
+  background-color: var(--cl-accent-soft);
+  color: var(--cl-accent-fg);
+}
+
+.cl-accent-text {
+  color: var(--cl-accent-fg);
+}
+
+.cl-bubble-out {
+  background-color: var(--cl-bubble-out);
+  border-color: var(--cl-bubble-out-border);
+  color: var(--cl-bubble-out-text);
+}
+
+.cl-bubble-in {
+  background-color: var(--cl-bubble-in);
+  border-color: var(--cl-bubble-in-border);
+  color: var(--cl-text);
+}
+
+/* Unique geometric cryptographic lattice wallpaper */
+.cl-pattern-weave {
+  background-image: url("data:image/svg+xml,%3Csvg width='48' height='48' viewBox='0 0 48 48' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%2310b981' stroke-opacity='0.075' stroke-width='1'%3E%3Cpath d='M24 0L48 24L24 48L0 24Z'/%3E%3Ccircle cx='24' cy='24' r='4'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+/* Signature WhatsApp subtle monochrome doodle pattern */
+.cl-pattern-doodle {
+  background-image: url("data:image/svg+xml,%3Csvg width='120' height='120' viewBox='0 0 120 120' xmlns='http://www.w3.org/2000/svg'%3E%3Cg fill='none' stroke='%238696a0' stroke-opacity='0.11' stroke-width='1.2' stroke-linecap='round' stroke-linejoin='round'%3E%3Cpath d='M16 18c0-3 3-5 7-5s7 2 7 5c0 2-1.5 3.6-3.5 4.4L24 27l-2.5-4.6C17.5 21.6 16 20 16 18z'/%3E%3Ccircle cx='66' cy='22' r='6'/%3E%3Cpath d='M98 15l3 6 6 .8-4.5 4.2 1.1 6.2L98 29l-5.6 3.2 1.1-6.2L89 21.8l6-.8z'/%3E%3Crect x='18' y='52' width='14' height='10' rx='2'/%3E%3Ccircle cx='25' cy='57' r='2.5'/%3E%3Cpath d='M58 58a9 9 0 0 1 16 0'/%3E%3Cpath d='M61 62a5 5 0 0 1 10 0'/%3E%3Ccircle cx='66' cy='66' r='1.4'/%3E%3Cpath d='M96 50c2-3 7-3 9 0 2 3 0 8-4.5 11C96 58 94 53 96 50z'/%3E%3Cpath d='M22 92l8-8 5 5-8 8-6 1z'/%3E%3Crect x='60' y='88' width='12' height='14' rx='3'/%3E%3Cpath d='M63 88v-3a3 3 0 0 1 6 0v3'/%3E%3Cpath d='M96 86h12v9H100l-4 3z'/%3E%3C/g%3E%3C/svg%3E");
+}
+
+.tabular-nums {
+  font-variant-numeric: tabular-nums;
+}
+
+/* WhatsApp-style bubble tails on first message of a cluster */
+.cl-bubble-tail-out {
+  position: relative;
+}
+.cl-bubble-tail-out::after {
+  content: '';
+  position: absolute;
+  right: -6px;
+  bottom: 0;
+  width: 9px;
+  height: 12px;
+  background-color: var(--cl-bubble-out);
+  clip-path: polygon(0 0, 0 100%, 100% 100%);
+  pointer-events: none;
+}
+
+.cl-bubble-tail-in {
+  position: relative;
+}
+.cl-bubble-tail-in::after {
+  content: '';
+  position: absolute;
+  left: -6px;
+  bottom: 0;
+  width: 9px;
+  height: 12px;
+  background-color: var(--cl-bubble-in);
+  clip-path: polygon(100% 0, 0 100%, 100% 100%);
+  pointer-events: none;
+}
+
+/* Animated jumbo emojis: plays 4 times cleanly (~2.8s), then rests completely stable */
+@keyframes cl-emoji-burst {
+  0% {
+    transform: translateY(0) scale(0.86) rotate(0deg);
+  }
+  25% {
+    transform: translateY(-6px) scale(1.16) rotate(-7deg);
+  }
+  50% {
+    transform: translateY(1px) scale(0.97) rotate(6deg);
+  }
+  75% {
+    transform: translateY(-3px) scale(1.07) rotate(-3deg);
+  }
+  100% {
+    transform: translateY(0) scale(1) rotate(0deg);
+  }
+}
+
+.cl-emoji-animated {
+  display: inline-block;
+  transform-origin: center bottom;
+  animation: cl-emoji-burst 0.7s cubic-bezier(0.22, 1, 0.36, 1) 4 forwards;
+  will-change: transform;
+}
+
+@keyframes cl-reaction-pop {
+  0% {
+    transform: scale(0.75);
+  }
+  45% {
+    transform: scale(1.22);
+  }
+  100% {
+    transform: scale(1);
+  }
+}
+
+.cl-reaction-pop {
+  animation: cl-reaction-pop 0.38s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+/* Live 3-dot typing indicator wave inside conversation thread */
+@keyframes cl-typing-wave {
+  0%, 60%, 100% {
+    transform: translateY(0);
+    opacity: 0.45;
+  }
+  30% {
+    transform: translateY(-4px);
+    opacity: 1;
+  }
+}
+
+.cl-typing-dot {
+  animation: cl-typing-wave 1.15s ease-in-out infinite;
+  will-change: transform, opacity;
+}
+
+@keyframes cl-toast-slide {
+  0% {
+    opacity: 0;
+    transform: translateY(-12px) scale(0.97);
+  }
+  100% {
+    opacity: 1;
+    transform: translateY(0) scale(1);
+  }
+}
+
+.cl-toast-slide {
+  animation: cl-toast-slide 0.24s cubic-bezier(0.22, 1, 0.36, 1) 1 forwards;
+}
+
+@media (prefers-reduced-motion: reduce) {
+  *, *::before, *::after {
+    animation-duration: 0.01ms !important;
+    transition-duration: 0.01ms !important;
+  }
+}
+
+/* Subtle adaptive scrollbars */
+::-webkit-scrollbar {
+  width: 6px;
+  height: 6px;
+}
+
+::-webkit-scrollbar-track {
+  background: transparent;
+}
+
+::-webkit-scrollbar-thumb {
+  background: rgba(148, 163, 184, 0.22);
+  border-radius: 9999px;
+}
+
+::-webkit-scrollbar-thumb:hover {
+  background: rgba(148, 163, 184, 0.36);
+}

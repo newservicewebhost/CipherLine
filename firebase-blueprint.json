@@ -1,0 +1,941 @@
+{
+  "entities": {
+    "DirectoryUser": {
+      "title": "DirectoryUser",
+      "description": "Public non-PII user directory profile with E2EE public key.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "handle": { "type": "string", "minLength": 2, "maxLength": 40, "pattern": "^[a-z0-9_\\.]+$" },
+        "about": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "publicKeyJwk": { "type": "object" },
+        "keyFingerprint": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "discoverable": { "type": "boolean" },
+        "isOnline": { "type": "boolean" },
+        "lastSeen": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "displayName", "handle", "about", "avatarUrl", "publicKeyJwk", "keyFingerprint", "discoverable", "isOnline", "lastSeen", "updatedAt"]
+    },
+    "UserRoot": {
+      "title": "UserRoot",
+      "description": "Private owner-only account root containing email PII.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "createdAt", "updatedAt"]
+    },
+    "KeyVault": {
+      "title": "KeyVault",
+      "description": "Owner-only encrypted E2EE identity key backup for cross-device syncing.",
+      "type": "object",
+      "properties": {
+        "wrappedPrivateKey": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "keySalt": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "keyIv": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "hasPassphrase": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["wrappedPrivateKey", "keySalt", "keyIv", "hasPassphrase", "updatedAt"]
+    },
+    "UserPreferences": {
+      "title": "UserPreferences",
+      "description": "Owner-only synced WhatsApp-style privacy and chat preferences.",
+      "type": "object",
+      "properties": {
+        "readReceipts": { "type": "boolean" },
+        "showOnlineStatus": { "type": "boolean" },
+        "defaultDisappearingSeconds": { "type": "number" },
+        "customLists": { "type": "array", "description": "Custom chat list folder names (max 12)." },
+        "quickReplies": { "type": "array", "description": "Saved WhatsApp Business /slash quick reply snippets (max 20)." },
+        "proShowBadge": { "type": "boolean", "description": "Whether Pro flair badge is visible in profile." },
+        "lastSeenVisibility": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "profilePhotoVisibility": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "aboutVisibility": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "groupsAddVisibility": { "type": "string", "enum": ["everyone", "contacts", "nobody"] },
+        "statusPrivacy": { "type": "string", "enum": ["contacts", "only_share"] },
+        "silenceUnknownCallers": { "type": "boolean" },
+        "protectIpInCalls": { "type": "boolean" },
+        "securityNotifications": { "type": "boolean" },
+        "keepArchived": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["readReceipts", "showOnlineStatus", "defaultDisappearingSeconds", "updatedAt"]
+    },
+    "DeviceSession": {
+      "title": "DeviceSession",
+      "description": "Linked desktop or mobile device session for cross-platform sync.",
+      "type": "object",
+      "properties": {
+        "deviceId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "label": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "platform": { "type": "string", "enum": ["desktop", "mobile"] },
+        "keySynced": { "type": "boolean" },
+        "lastActiveAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["deviceId", "ownerId", "label", "platform", "keySynced", "lastActiveAt", "createdAt"]
+    },
+    "InboxItem": {
+      "title": "InboxItem",
+      "description": "Per-user chat list entry with encrypted last message preview.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "peerUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "disappearingSeconds": { "type": "number" },
+        "lastMessageCiphertext": { "type": "string", "minLength": 0, "maxLength": 2048 },
+        "lastMessageIv": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "lastSenderId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "unreadCount": { "type": "number" },
+        "isPinned": { "type": "boolean" },
+        "isMuted": { "type": "boolean" },
+        "isArchived": { "type": "boolean" },
+        "isLocked": { "type": "boolean" },
+        "isFavorite": { "type": "boolean" },
+        "listTags": { "type": "array", "description": "Assigned custom list folder labels (max 10)." },
+        "clearedAtMs": { "type": "number" },
+        "lastMessageAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "ownerId", "peerUid", "type", "title", "avatarUrl", "disappearingSeconds", "lastMessageCiphertext", "lastMessageIv", "lastSenderId", "unreadCount", "isPinned", "isMuted", "lastMessageAt", "updatedAt"]
+    },
+    "StarredMessage": {
+      "title": "StarredMessage",
+      "description": "User's bookmarked messages across chats.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "previewText": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "ownerId", "chatId", "chatTitle", "senderName", "previewText", "createdAt"]
+    },
+    "CallSignal": {
+      "title": "CallSignal",
+      "description": "Incoming call notification routed to recipient user.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "calleeId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "callerAvatar": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "chatTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "accepted", "declined", "ended", "missed"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "chatId", "calleeId", "callerId", "callerName", "callerAvatar", "chatTitle", "callType", "status", "createdAt", "updatedAt"]
+    },
+    "StatusPost": {
+      "title": "StatusPost",
+      "description": "24-hour ephemeral WhatsApp-style text, photo, or voice status update.",
+      "type": "object",
+      "properties": {
+        "statusId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "authorAvatar": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "kind": { "type": "string", "enum": ["text", "image", "audio"] },
+        "text": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "mediaDataUrl": { "type": "string", "minLength": 0, "maxLength": 600000 },
+        "bgColor": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["statusId", "uid", "authorName", "authorAvatar", "kind", "text", "mediaDataUrl", "bgColor", "expiresAtMs", "createdAt"]
+    },
+    "StatusView": {
+      "title": "StatusView",
+      "description": "Viewer receipt for a 24-hour status story.",
+      "type": "object",
+      "properties": {
+        "viewerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "statusId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "viewerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "viewerAvatar": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "viewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["viewerUid", "statusId", "viewerName", "viewerAvatar", "viewedAt"]
+    },
+    "Chat": {
+      "title": "Chat",
+      "description": "Direct or group encrypted conversation room.",
+      "type": "object",
+      "properties": {
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["direct", "group"] },
+        "title": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "disappearingSeconds": { "type": "number" },
+        "memberCount": { "type": "number" },
+        "pinnedMessageId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "announcementsOnly": { "type": "boolean" },
+        "activeInviteCode": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chatId", "type", "title", "description", "avatarUrl", "createdBy", "disappearingSeconds", "memberCount", "createdAt", "updatedAt"]
+    },
+    "ChatMember": {
+      "title": "ChatMember",
+      "description": "Chat participant with ECDH-wrapped AES-GCM room key.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["admin", "member"] },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "publicKeyJwk": { "type": "object" },
+        "wrappedRoomKey": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "wrapIv": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "wrappedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "wrappedByPubKeyJwk": { "type": "object" },
+        "joinedViaInviteCode": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "joinedViaCallLink": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "lastReadAtMs": { "type": "number" },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "chatId", "role", "displayName", "avatarUrl", "publicKeyJwk", "wrappedRoomKey", "wrapIv", "wrappedByUid", "wrappedByPubKeyJwk", "joinedAt", "updatedAt"]
+    },
+    "EncryptedMessage": {
+      "title": "EncryptedMessage",
+      "description": "End-to-end encrypted message or media attachment.",
+      "type": "object",
+      "properties": {
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "type": "string", "enum": ["text", "image", "file", "audio", "system", "poll", "location", "contact", "event", "sticker", "payment"] },
+        "ciphertext": { "type": "string", "minLength": 1, "maxLength": 700000 },
+        "iv": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "replyToId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "replyPreviewCiphertext": { "type": "string", "minLength": 0, "maxLength": 2048 },
+        "replyPreviewIv": { "type": "string", "minLength": 0, "maxLength": 64 },
+        "hasAttachment": { "type": "boolean" },
+        "chunkCount": { "type": "number" },
+        "isDeleted": { "type": "boolean" },
+        "viewOnce": { "type": "boolean" },
+        "viewOnceOpenedBy": { "type": "array" },
+        "expiresAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["messageId", "chatId", "senderId", "senderName", "kind", "ciphertext", "iv", "replyToId", "replyPreviewCiphertext", "replyPreviewIv", "hasAttachment", "chunkCount", "isDeleted", "expiresAtMs", "createdAt", "updatedAt"]
+    },
+    "FileChunk": {
+      "title": "FileChunk",
+      "description": "Encrypted file chunk for attachments.",
+      "type": "object",
+      "properties": {
+        "chunkIndex": { "type": "number" },
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ciphertext": { "type": "string", "minLength": 1, "maxLength": 700000 },
+        "iv": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["chunkIndex", "messageId", "chatId", "senderId", "ciphertext", "iv", "createdAt"]
+    },
+    "MessageReaction": {
+      "title": "MessageReaction",
+      "description": "Per-user emoji reaction to a message.",
+      "type": "object",
+      "properties": {
+        "reactionId": { "type": "string", "minLength": 1, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "messageId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "emoji": { "type": "string", "minLength": 1, "maxLength": 16 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reactionId", "chatId", "messageId", "userId", "userName", "emoji", "updatedAt"]
+    },
+    "TypingStatus": {
+      "title": "TypingStatus",
+      "description": "Live typing indicator for a chat participant.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "isTyping": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "chatId", "displayName", "isTyping", "updatedAt"]
+    },
+    "CallSession": {
+      "title": "CallSession",
+      "description": "WebRTC voice/video call signaling session.",
+      "type": "object",
+      "properties": {
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "status": { "type": "string", "enum": ["ringing", "active", "ended", "declined"] },
+        "offerSdp": { "type": "string", "minLength": 0, "maxLength": 20000 },
+        "answerSdp": { "type": "string", "minLength": 0, "maxLength": 20000 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["callId", "chatId", "callerId", "callerName", "callType", "status", "offerSdp", "answerSdp", "createdAt", "updatedAt"]
+    },
+    "IceCandidateDoc": {
+      "title": "IceCandidateDoc",
+      "description": "WebRTC ICE candidate for call signaling.",
+      "type": "object",
+      "properties": {
+        "candidateId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "senderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "role": { "type": "string", "enum": ["caller", "callee"] },
+        "candidateJson": { "type": "string", "minLength": 1, "maxLength": 4096 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["candidateId", "callId", "chatId", "senderId", "role", "candidateJson", "createdAt"]
+    },
+    "CallPeer": {
+      "title": "CallPeer",
+      "description": "Active participant presence and media state inside a 1-to-1 or multi-party call room.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "micMuted": { "type": "boolean" },
+        "camOff": { "type": "boolean" },
+        "screenSharing": { "type": "boolean" },
+        "state": { "type": "string", "enum": ["joining", "connected", "left"] },
+        "joinedAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "callId", "chatId", "displayName", "avatarUrl", "micMuted", "camOff", "screenSharing", "state", "joinedAt", "updatedAt"]
+    },
+    "PeerSignal": {
+      "title": "PeerSignal",
+      "description": "Directed WebRTC SDP offer/answer or ICE candidate routed between two call participants.",
+      "type": "object",
+      "properties": {
+        "signalId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "fromUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "toUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "kind": { "type": "string", "enum": ["offer", "answer", "ice"] },
+        "payloadJson": { "type": "string", "minLength": 1, "maxLength": 24000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["signalId", "callId", "chatId", "fromUid", "toUid", "kind", "payloadJson", "createdAt"]
+    },
+    "PollVote": {
+      "title": "PollVote",
+      "description": "Per-user vote selection for an encrypted poll message.",
+      "type": "object",
+      "properties": {
+        "voteId": { "type": "string", "minLength": 3, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "pollId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "optionIndices": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["voteId", "chatId", "pollId", "userId", "userName", "optionIndices", "updatedAt"]
+    },
+    "BlockedUser": {
+      "title": "BlockedUser",
+      "description": "Owner-only list of blocked contacts.",
+      "type": "object",
+      "properties": {
+        "blockedUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "handle": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["blockedUid", "ownerId", "displayName", "handle", "avatarUrl", "createdAt"]
+    },
+    "CallLog": {
+      "title": "CallLog",
+      "description": "Owner-only personal call history log tracking outgoing, incoming, and missed calls.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "peerName": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "peerAvatar": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "direction": { "type": "string", "enum": ["outgoing", "incoming"] },
+        "status": { "type": "string", "enum": ["completed", "missed", "declined", "cancelled"] },
+        "durationSec": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "ownerId", "callId", "chatId", "peerName", "peerAvatar", "callType", "direction", "status", "durationSec", "createdAt", "updatedAt"]
+    },
+    "GroupInvite": {
+      "title": "GroupInvite",
+      "description": "E2EE group invite metadata using an ephemeral wrapped room key (private key stays in URL fragment).",
+      "type": "object",
+      "properties": {
+        "inviteCode": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "memberCount": { "type": "number" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "invitePubKeyJwk": { "type": "object" },
+        "wrappedRoomKey": { "type": "string", "minLength": 1, "maxLength": 1024 },
+        "wrapIv": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "wrappedByPubKeyJwk": { "type": "object" },
+        "revoked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["inviteCode", "chatId", "title", "description", "avatarUrl", "memberCount", "createdBy", "createdByName", "invitePubKeyJwk", "wrappedRoomKey", "wrapIv", "wrappedByPubKeyJwk", "revoked", "createdAt", "updatedAt"]
+    },
+    "BroadcastList": {
+      "title": "BroadcastList",
+      "description": "Owner-only WhatsApp-style Broadcast List for private 1-to-many E2EE messaging.",
+      "type": "object",
+      "properties": {
+        "broadcastId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "recipientUids": { "type": "array" },
+        "recipientCount": { "type": "number" },
+        "lastBroadcastText": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "lastBroadcastAtMs": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["broadcastId", "ownerId", "name", "recipientUids", "recipientCount", "lastBroadcastText", "lastBroadcastAtMs", "createdAt", "updatedAt"]
+    },
+    "EventRsvp": {
+      "title": "EventRsvp",
+      "description": "Per-member RSVP choice for an encrypted event card message.",
+      "type": "object",
+      "properties": {
+        "rsvpId": { "type": "string", "minLength": 3, "maxLength": 260, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "eventId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "userName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "status": { "type": "string", "enum": ["going", "maybe", "cant_go"] },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["rsvpId", "chatId", "eventId", "userId", "userName", "status", "updatedAt"]
+    },
+    "CallLink": {
+      "title": "CallLink",
+      "description": "Shareable WhatsApp-style voice or video call room link.",
+      "type": "object",
+      "properties": {
+        "linkId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "chatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "callType": { "type": "string", "enum": ["voice", "video"] },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "createdByAvatar": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "revoked": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["linkId", "chatId", "callId", "callType", "title", "createdBy", "createdByName", "createdByAvatar", "revoked", "createdAt", "updatedAt"]
+    },
+    "AdminMember": {
+      "title": "AdminMember",
+      "description": "Authorized platform administrator or moderator record.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "displayName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "role": { "type": "string", "enum": ["super_admin", "admin", "moderator"] },
+        "grantedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "displayName", "role", "grantedBy", "createdAt", "updatedAt"]
+    },
+    "PlatformConfig": {
+      "title": "PlatformConfig",
+      "description": "Global admin-controlled messenger settings, feature toggles, quotas, and announcement banner.",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "appName": { "type": "string", "minLength": 1, "maxLength": 60 },
+        "supportEmail": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "maintenanceMode": { "type": "boolean" },
+        "maintenanceMessage": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "announcementEnabled": { "type": "boolean" },
+        "announcementTitle": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "announcementBody": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "announcementLevel": { "type": "string", "enum": ["info", "warning", "urgent"] },
+        "allowRegistration": { "type": "boolean" },
+        "enableVoiceCalls": { "type": "boolean" },
+        "enableVideoCalls": { "type": "boolean" },
+        "enableVoiceMessages": { "type": "boolean" },
+        "enableStatuses": { "type": "boolean" },
+        "enableGroups": { "type": "boolean" },
+        "enableAttachments": { "type": "boolean" },
+        "enableLinks": { "type": "boolean" },
+        "maxAttachmentMb": { "type": "number" },
+        "maxGroupMembers": { "type": "number" },
+        "defaultDisappearingSeconds": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "configId", "appName", "supportEmail", "maintenanceMode", "maintenanceMessage",
+        "announcementEnabled", "announcementTitle", "announcementBody", "announcementLevel",
+        "allowRegistration", "enableVoiceCalls", "enableVideoCalls", "enableVoiceMessages",
+        "enableStatuses", "enableGroups", "enableAttachments", "enableLinks",
+        "maxAttachmentMb", "maxGroupMembers", "defaultDisappearingSeconds", "updatedBy", "updatedAt"
+      ]
+    },
+    "UserControl": {
+      "title": "UserControl",
+      "description": "Admin-managed user badges, account suspension, and global mute restrictions.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "verifiedBadge": { "type": "boolean" },
+        "suspended": { "type": "boolean" },
+        "suspensionReason": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "mutedGlobally": { "type": "boolean" },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "verifiedBadge", "suspended", "suspensionReason", "mutedGlobally", "adminNote", "updatedBy", "updatedAt"]
+    },
+    "AbuseReport": {
+      "title": "AbuseReport",
+      "description": "Safety, abuse, and support report submitted by a user and managed by platform admins.",
+      "type": "object",
+      "properties": {
+        "reportId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "reporterName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["user", "group", "status", "support"] },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetTitle": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "reason": { "type": "string", "enum": ["spam", "harassment", "scam", "inappropriate", "bug", "other"] },
+        "details": { "type": "string", "minLength": 0, "maxLength": 600 },
+        "status": { "type": "string", "enum": ["open", "investigating", "resolved", "dismissed"] },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "resolvedBy": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["reportId", "reporterUid", "reporterName", "targetType", "targetId", "targetTitle", "reason", "details", "status", "adminNote", "resolvedBy", "createdAt", "updatedAt"]
+    },
+    "AdminAuditLog": {
+      "title": "AdminAuditLog",
+      "description": "Immutable admin panel activity log entry.",
+      "type": "object",
+      "properties": {
+        "logId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "actorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "action": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "targetType": { "type": "string", "enum": ["user", "group", "status", "config", "report", "invite", "callLink", "admin", "monetization", "org"] },
+        "targetId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "summary": { "type": "string", "minLength": 1, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["logId", "actorUid", "actorName", "action", "targetType", "targetId", "summary", "createdAt"]
+    },
+    "Community": {
+      "title": "Community",
+      "description": "WhatsApp-style Community grouping linked chats and announcement room.",
+      "type": "object",
+      "properties": {
+        "communityId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "announcementChatId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "linkedChatIds": { "type": "array" },
+        "memberUids": { "type": "array" },
+        "memberCount": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["communityId", "name", "description", "avatarUrl", "createdBy", "createdByName", "announcementChatId", "linkedChatIds", "memberUids", "memberCount", "createdAt", "updatedAt"]
+    },
+    "Channel": {
+      "title": "Channel",
+      "description": "WhatsApp-style one-way broadcast Channel.",
+      "type": "object",
+      "properties": {
+        "channelId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "description": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "avatarUrl": { "type": "string", "minLength": 0, "maxLength": 150000 },
+        "category": { "type": "string", "enum": ["news", "tech", "sports", "lifestyle", "entertainment", "community"] },
+        "verified": { "type": "boolean" },
+        "createdBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "createdByName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "followerUids": { "type": "array" },
+        "followerCount": { "type": "number" },
+        "lastPostText": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "lastPostAtMs": { "type": "number" },
+        "isPaidChannel": { "type": "boolean" },
+        "subscriptionPriceUsd": { "type": "number" },
+        "isPromoted": { "type": "boolean" },
+        "promotedUntilMs": { "type": "number" },
+        "paidSubscriberUids": { "type": "array" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["channelId", "name", "description", "avatarUrl", "category", "verified", "createdBy", "createdByName", "followerUids", "followerCount", "lastPostText", "lastPostAtMs", "createdAt", "updatedAt"]
+    },
+    "ChannelPost": {
+      "title": "ChannelPost",
+      "description": "Update posted inside a WhatsApp-style Channel.",
+      "type": "object",
+      "properties": {
+        "postId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "channelId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "authorName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "kind": { "type": "string", "enum": ["text", "image"] },
+        "text": { "type": "string", "minLength": 0, "maxLength": 1000 },
+        "mediaDataUrl": { "type": "string", "minLength": 0, "maxLength": 600000 },
+        "reactionHeart": { "type": "number" },
+        "reactionThumbs": { "type": "number" },
+        "reactionFire": { "type": "number" },
+        "reactionClap": { "type": "number" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["postId", "channelId", "authorUid", "authorName", "kind", "text", "mediaDataUrl", "reactionHeart", "reactionThumbs", "reactionFire", "reactionClap", "createdAt", "updatedAt"]
+    },
+    "MonetizationConfig": {
+      "title": "MonetizationConfig",
+      "description": "Global platform pricing, commission rates, tier quotas, and sponsored click-to-chat placement.",
+      "type": "object",
+      "properties": {
+        "configId": { "type": "string", "minLength": 1, "maxLength": 32 },
+        "proMonthlyUsd": { "type": "number" },
+        "proYearlyUsd": { "type": "number" },
+        "businessMonthlyUsd": { "type": "number" },
+        "orgSeatMonthlyUsd": { "type": "number" },
+        "channelBoostDailyUsd": { "type": "number" },
+        "platformFeePct": { "type": "number" },
+        "transactionFeePct": { "type": "number" },
+        "freeMaxAttachmentMb": { "type": "number" },
+        "proMaxAttachmentMb": { "type": "number" },
+        "freeMaxGroupMembers": { "type": "number" },
+        "proMaxGroupMembers": { "type": "number" },
+        "sponsorBannerEnabled": { "type": "boolean" },
+        "sponsorTitle": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "sponsorBody": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "sponsorCtaLabel": { "type": "string", "minLength": 0, "maxLength": 40 },
+        "sponsorChannelId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "sponsorContactUid": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "upiId": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "paymentGatewayLabel": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "configId", "proMonthlyUsd", "proYearlyUsd", "businessMonthlyUsd", "orgSeatMonthlyUsd",
+        "channelBoostDailyUsd", "platformFeePct", "transactionFeePct", "freeMaxAttachmentMb", "proMaxAttachmentMb",
+        "freeMaxGroupMembers", "proMaxGroupMembers", "sponsorBannerEnabled", "sponsorTitle", "sponsorBody",
+        "sponsorCtaLabel", "sponsorChannelId", "sponsorContactUid", "upiId", "paymentGatewayLabel", "updatedBy", "updatedAt"
+      ]
+    },
+    "UserEntitlement": {
+      "title": "UserEntitlement",
+      "description": "Per-user subscription plan tier, unlocked sticker packs, business storefront, and org membership.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "planTier": { "type": "string", "enum": ["free", "pro", "business", "enterprise"] },
+        "verifiedBusiness": { "type": "boolean" },
+        "proExpiresAtMs": { "type": "number" },
+        "maxAttachmentMbOverride": { "type": "number" },
+        "unlockedStickerPacks": { "type": "array" },
+        "orgId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "businessName": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "businessCategory": { "type": "string", "minLength": 0, "maxLength": 60 },
+        "businessDescription": { "type": "string", "minLength": 0, "maxLength": 400 },
+        "businessAddress": { "type": "string", "minLength": 0, "maxLength": 160 },
+        "businessHours": { "type": "string", "minLength": 0, "maxLength": 80 },
+        "businessWebsite": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "businessCatalogSummary": { "type": "string", "minLength": 0, "maxLength": 500 },
+        "bookingRateUsd": { "type": "number" },
+        "payoutUpi": { "type": "string", "minLength": 0, "maxLength": 100 },
+        "businessEmail": { "type": "string", "minLength": 0, "maxLength": 140 },
+        "businessCatalogItems": { "type": "array", "description": "Structured WhatsApp Business catalog products/services (max 12)." },
+        "greetingEnabled": { "type": "boolean" },
+        "greetingText": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "awayEnabled": { "type": "boolean" },
+        "awayText": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "awaySchedule": { "type": "string", "enum": ["always", "outside_hours", "custom"] },
+        "creatorBio": { "type": "string", "minLength": 0, "maxLength": 240 },
+        "creatorPaidCallRateUsd": { "type": "number" },
+        "updatedBy": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "uid", "planTier", "verifiedBusiness", "proExpiresAtMs", "maxAttachmentMbOverride",
+        "unlockedStickerPacks", "orgId", "businessName", "businessCategory", "businessDescription",
+        "businessAddress", "businessHours", "businessWebsite", "businessCatalogSummary",
+        "bookingRateUsd", "payoutUpi", "updatedBy", "updatedAt"
+      ]
+    },
+    "MonetizationOrder": {
+      "title": "MonetizationOrder",
+      "description": "Billing, subscription, sticker, channel, workspace, and in-chat payment order ledger.",
+      "type": "object",
+      "properties": {
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "buyerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "sellerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "sellerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "itemType": { "type": "string", "enum": ["pro_subscription", "business_plan", "sticker_pack", "channel_subscription", "channel_boost", "org_license", "chat_payment"] },
+        "itemId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "itemTitle": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "billingCycle": { "type": "string", "enum": ["one_time", "monthly", "yearly"] },
+        "amountUsd": { "type": "number" },
+        "platformFeeUsd": { "type": "number" },
+        "netSellerUsd": { "type": "number" },
+        "currency": { "type": "string", "minLength": 3, "maxLength": 8 },
+        "paymentMethod": { "type": "string", "enum": ["stripe", "upi", "manual"] },
+        "gatewayRef": { "type": "string", "minLength": 0, "maxLength": 200 },
+        "chatId": { "type": "string", "minLength": 0, "maxLength": 128 },
+        "status": { "type": "string", "enum": ["pending", "awaiting_review", "paid", "refunded", "cancelled"] },
+        "adminNote": { "type": "string", "minLength": 0, "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orderId", "buyerUid", "buyerName", "sellerUid", "sellerName", "itemType", "itemId",
+        "itemTitle", "billingCycle", "amountUsd", "platformFeeUsd", "netSellerUsd", "currency",
+        "paymentMethod", "gatewayRef", "chatId", "status", "adminNote", "createdAt", "updatedAt"
+      ]
+    },
+    "OrgWorkspace": {
+      "title": "OrgWorkspace",
+      "description": "White-label B2B team workspace with custom branding, seats, and admin controls.",
+      "type": "object",
+      "properties": {
+        "orgId": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "tagline": { "type": "string", "minLength": 0, "maxLength": 180 },
+        "brandColor": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "ownerUid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "ownerName": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "memberUids": { "type": "array" },
+        "seatsPurchased": { "type": "number" },
+        "seatPriceUsd": { "type": "number" },
+        "status": { "type": "string", "enum": ["trial", "active", "suspended"] },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": [
+        "orgId", "name", "tagline", "brandColor", "ownerUid", "ownerName",
+        "memberUids", "seatsPurchased", "seatPriceUsd", "status", "createdAt", "updatedAt"
+      ]
+    }
+  },
+  "firestore": {
+    "/userDirectory/{userId}": {
+      "schema": { "$ref": "#/entities/DirectoryUser" },
+      "description": "Discoverable non-PII user profiles and E2EE public keys."
+    },
+    "/users/{userId}": {
+      "schema": { "$ref": "#/entities/UserRoot" },
+      "description": "Private owner-only user record containing PII."
+    },
+    "/users/{userId}/private/{docId}": {
+      "schema": { "$ref": "#/entities/KeyVault" },
+      "description": "Owner-only encrypted E2EE key vault and synced preferences."
+    },
+    "/users/{userId}/devices/{deviceId}": {
+      "schema": { "$ref": "#/entities/DeviceSession" },
+      "description": "Linked mobile and desktop devices for the user."
+    },
+    "/users/{userId}/inbox/{chatId}": {
+      "schema": { "$ref": "#/entities/InboxItem" },
+      "description": "User's personal synced chat list."
+    },
+    "/users/{userId}/starred/{messageId}": {
+      "schema": { "$ref": "#/entities/StarredMessage" },
+      "description": "User's starred messages."
+    },
+    "/users/{userId}/blocked/{blockedUid}": {
+      "schema": { "$ref": "#/entities/BlockedUser" },
+      "description": "Owner-only blocked contacts list."
+    },
+    "/users/{userId}/callSignals/{callId}": {
+      "schema": { "$ref": "#/entities/CallSignal" },
+      "description": "Incoming voice and video call alerts."
+    },
+    "/users/{userId}/callLogs/{logId}": {
+      "schema": { "$ref": "#/entities/CallLog" },
+      "description": "Owner-only outgoing and incoming call history logs."
+    },
+    "/statuses/{statusId}": {
+      "schema": { "$ref": "#/entities/StatusPost" },
+      "description": "24-hour status stories."
+    },
+    "/statuses/{statusId}/views/{viewerUid}": {
+      "schema": { "$ref": "#/entities/StatusView" },
+      "description": "Status viewer receipts."
+    },
+    "/chats/{chatId}": {
+      "schema": { "$ref": "#/entities/Chat" },
+      "description": "Direct or group chat metadata."
+    },
+    "/chats/{chatId}/members/{memberUid}": {
+      "schema": { "$ref": "#/entities/ChatMember" },
+      "description": "Chat membership and wrapped E2EE room keys."
+    },
+    "/chats/{chatId}/messages/{messageId}": {
+      "schema": { "$ref": "#/entities/EncryptedMessage" },
+      "description": "E2EE encrypted messages and attachment headers."
+    },
+    "/chats/{chatId}/messages/{messageId}/chunks/{chunkIndex}": {
+      "schema": { "$ref": "#/entities/FileChunk" },
+      "description": "Encrypted file chunks."
+    },
+    "/chats/{chatId}/reactions/{reactionId}": {
+      "schema": { "$ref": "#/entities/MessageReaction" },
+      "description": "Real-time per-user message reactions."
+    },
+    "/chats/{chatId}/typing/{userId}": {
+      "schema": { "$ref": "#/entities/TypingStatus" },
+      "description": "Real-time typing indicator."
+    },
+    "/chats/{chatId}/calls/{callId}": {
+      "schema": { "$ref": "#/entities/CallSession" },
+      "description": "WebRTC voice/video call session."
+    },
+    "/chats/{chatId}/calls/{callId}/candidates/{candidateId}": {
+      "schema": { "$ref": "#/entities/IceCandidateDoc" },
+      "description": "WebRTC ICE candidates."
+    },
+    "/chats/{chatId}/calls/{callId}/peers/{peerUid}": {
+      "schema": { "$ref": "#/entities/CallPeer" },
+      "description": "Participants joined in a 1-to-1 or multi-party group call."
+    },
+    "/chats/{chatId}/calls/{callId}/peerSignals/{signalId}": {
+      "schema": { "$ref": "#/entities/PeerSignal" },
+      "description": "Peer-to-peer WebRTC offers, answers, and ICE candidates for group mesh calls."
+    },
+    "/chats/{chatId}/pollVotes/{voteId}": {
+      "schema": { "$ref": "#/entities/PollVote" },
+      "description": "Per-member vote choices for encrypted polls."
+    },
+    "/users/{userId}/broadcasts/{broadcastId}": {
+      "schema": { "$ref": "#/entities/BroadcastList" },
+      "description": "Owner-only private broadcast recipient lists."
+    },
+    "/chats/{chatId}/eventRsvps/{rsvpId}": {
+      "schema": { "$ref": "#/entities/EventRsvp" },
+      "description": "Per-member RSVP responses for encrypted chat events."
+    },
+    "/groupInvites/{inviteCode}": {
+      "schema": { "$ref": "#/entities/GroupInvite" },
+      "description": "Shareable E2EE group invite metadata and wrapped room key."
+    },
+    "/callLinks/{linkId}": {
+      "schema": { "$ref": "#/entities/CallLink" },
+      "description": "Shareable voice and video call links."
+    },
+    "/admins/{userId}": {
+      "schema": { "$ref": "#/entities/AdminMember" },
+      "description": "Platform admin and moderator role assignments."
+    },
+    "/platformConfig/{configId}": {
+      "schema": { "$ref": "#/entities/PlatformConfig" },
+      "description": "Global platform configuration, feature flags, quotas, and announcement banner."
+    },
+    "/userControls/{userId}": {
+      "schema": { "$ref": "#/entities/UserControl" },
+      "description": "Admin-managed verified badges, suspensions, and global mute state."
+    },
+    "/reports/{reportId}": {
+      "schema": { "$ref": "#/entities/AbuseReport" },
+      "description": "User safety, abuse, and support reports."
+    },
+    "/adminAuditLogs/{logId}": {
+      "schema": { "$ref": "#/entities/AdminAuditLog" },
+      "description": "Immutable admin action audit trail."
+    },
+    "/communities/{communityId}": {
+      "schema": { "$ref": "#/entities/Community" },
+      "description": "WhatsApp-style Communities grouping sub-groups and announcement chats."
+    },
+    "/channels/{channelId}": {
+      "schema": { "$ref": "#/entities/Channel" },
+      "description": "Publicly discoverable WhatsApp-style broadcast Channels."
+    },
+    "/channels/{channelId}/posts/{postId}": {
+      "schema": { "$ref": "#/entities/ChannelPost" },
+      "description": "Channel feed posts and reaction counts."
+    },
+    "/monetizationConfig/{configId}": {
+      "schema": { "$ref": "#/entities/MonetizationConfig" },
+      "description": "Global platform pricing, commission rates, tier quotas, and sponsorship configuration."
+    },
+    "/userEntitlements/{userId}": {
+      "schema": { "$ref": "#/entities/UserEntitlement" },
+      "description": "User subscription tiers, unlocked packs, verified business flag, and business profile."
+    },
+    "/monetizationOrders/{orderId}": {
+      "schema": { "$ref": "#/entities/MonetizationOrder" },
+      "description": "Payment orders, invoices, subscriptions, boosts, and license purchases."
+    },
+    "/orgWorkspaces/{orgId}": {
+      "schema": { "$ref": "#/entities/OrgWorkspace" },
+      "description": "White-label B2B team workspaces."
+    }
+  }
+}

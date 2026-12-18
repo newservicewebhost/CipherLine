@@ -1,0 +1,6 @@
+{
+  "name": "CipherLine",
+  "description": "End-to-end encrypted messaging, group chats, file sharing, and voice/video calling across desktop and mobile.",
+  "requestFramePermissions": ["camera", "microphone"],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}

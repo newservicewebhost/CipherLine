@@ -1,0 +1,25 @@
+# CipherLine
+
+> End-to-end encrypted messaging, HD WebRTC video calling, studio voice notes, 24-hour statuses, communities, broadcast channels, and in-chat business commerce across desktop and mobile PWA.
+
+CipherLine is a privacy-first messaging platform built in the Web Crypto and WebRTC era. Identity keys are created locally inside each user's browser; messages, files, replies, polls, and voice recordings are encrypted on-device with ECDH P-256 + AES-GCM-256 before synchronization.
+
+## Key Capabilities
+- **Zero-Knowledge Messaging**: Encrypted 1:1 chats, group rooms, threaded replies, message forwarding, reactions, starring, editing, polls, events (.ics export), view-once media, and disappearing timers (24h, 7d, 90d).
+- **HD Voice & Video Calls**: 1:1 and multi-party WebRTC mesh calling with screen sharing, camera flip, picture-in-picture floating bar, real-time ICE diagnostics, call links, quick-reply call decline, and optional TURN-only IP relay protection.
+- **Studio Voice Messages**: Pause/resume recording, live preview before sending, waveform playback scrubbing, 1x / 1.5x / 2x playback speeds, and view-once voice privacy.
+- **Updates, Channels & Communities**: 24-hour photo/text/voice statuses, creator & paid broadcast channels, and multi-group communities with admin announcement rooms.
+- **Privacy Controls**: Locked Chats folder protected by a local PIN, configurable auto-lock timer, Silence Unknown Callers, and granular Last Seen / Profile Photo / About / Groups visibility.
+- **Business & Creator Monetization**: Public verified business storefronts inside Contact Info, booking rate cards, broadcast lists, `/quick` slash commands, and Stripe / UPI checkout support.
+- **Installable Cross-Platform PWA**: Works seamlessly on Desktop (Chrome, Edge, Safari, Firefox), Android, and iOS with offline read caching and push/background alerts.
+
+## Plans & Pricing
+- **Personal Free ($0 forever)**: Unlimited encrypted 1:1 & group chats, HD calls, screen sharing, 2 MB encrypted files, Locked Chats, and PIN lock.
+- **CipherLine Pro ($4.99/mo)**: 6 MB encrypted uploads, up to 50 group members, custom themes, call links, and premium animated sticker packs.
+- **Business & Creator ($14.99/mo)**: Verified storefront badge, paid channels, in-chat invoices, broadcast tools, and all premium sticker packs.
+- **Team Enterprise ($8/seat/mo)**: White-label workspace branding, team directory, audit logs, and TURN relay governance.
+
+## Machine-Readable Endpoints
+- [Sitemap XML](/sitemap.xml): Search crawler index
+- [Robots Directives](/robots.txt): Search & AI crawler permissions
+- [Extended Technical Documentation](/llms-full.txt): Deep cryptographic, WebRTC, and feature specification for AI answer engines
